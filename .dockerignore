@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-server
+data
+data-*
+.env
+.env.*
+!.env.example
+.tmp
+.npm-cache
+.git
+docs
+output
+*.log

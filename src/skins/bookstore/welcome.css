@@ -1,0 +1,388 @@
+.bookstore-welcome {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #acd6fb;
+}
+
+.bookstore-scene {
+  --framing: 60% 28%;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('./glance.png') var(--framing) / cover no-repeat;
+}
+
+.bookstore-scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: var(--framing);
+}
+
+.bookstore-sky {
+  display: none;
+}
+
+.bookstore-lettering {
+  position: absolute;
+  top: 31%;
+  left: max(1.8%, env(safe-area-inset-left));
+  transform: translateY(-52%);
+  width: min(37%, 73vh, 85% - 80dvh);
+  margin: 0;
+}
+
+.bookstore-welcome img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bookstore-control {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + clamp(14px, 2vw, 32px));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+
+.bookstore-music {
+  right: calc(env(safe-area-inset-right) + clamp(14px, 2vw, 32px));
+}
+
+.bookstore-back {
+  left: calc(env(safe-area-inset-left) + clamp(14px, 2vw, 32px));
+}
+
+.bookstore-control svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.bookstore-enter {
+  position: absolute;
+  left: 50%;
+  bottom: max(8%, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  width: 12em;
+  height: 2.9em;
+  font: 600 clamp(18px, 1.35vw, 24px) / 1 var(--font-display);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+}
+
+.bookstore-control,
+.bookstore-enter {
+  border-radius: 999px;
+  border: 1px solid #fffdf4;
+  outline: 1px solid #bd975c99;
+  outline-offset: -5px;
+  background: rgb(255 250 234 / 95%);
+  box-shadow: 0 4px 18px #432f1b40;
+  color: #48301c;
+  transition: background 180ms, box-shadow 180ms;
+}
+
+.bookstore-title::before,
+.bookstore-title::after,
+.bookstore-enter::before,
+.bookstore-enter::after {
+  content: '';
+  width: 1.55em;
+  height: 0.35em;
+  background: #b38a4d;
+  clip-path: polygon(0 50%, 80% 40%, 90% 0, 100% 50%, 90% 100%, 80% 60%);
+}
+
+.bookstore-title::after,
+.bookstore-enter::after {
+  transform: scaleX(-1);
+}
+
+.bookstore-control:hover,
+.bookstore-enter:hover {
+  background: #fffaf0;
+  box-shadow: 0 5px 22px #432f1b59;
+}
+
+.bookstore-control:focus-visible,
+.bookstore-enter:focus-visible {
+  outline: 3px solid #362512;
+  outline-offset: 3px;
+}
+
+.bookstore-control:active,
+.bookstore-enter:active {
+  background: #f4e6c9;
+}
+
+.bookstore-center {
+  display: flex;
+  height: 100%;
+  padding: 24px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  color-scheme: light;
+}
+
+.bookstore-glass {
+  width: min(100%, 414px);
+  margin: auto;
+  padding: 34px clamp(22px, 4vw, 38px) 30px;
+  color: #412f20;
+  background: linear-gradient(145deg, #fffef5bf, #fff4de94);
+  border: 1px solid #fffef5ed;
+  border-radius: 30px;
+  box-shadow: 0 16px 56px #37210b35, inset 0 0 28px #fffdf65e;
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.bookstore-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  margin: 0;
+  padding-left: 0.14em;
+  font: 600 42px/1.25 var(--font-display);
+  letter-spacing: 0.14em;
+}
+
+.bookstore-title::before,
+.bookstore-title::after {
+  width: 54px;
+  height: 8px;
+}
+
+.bookstore-login > p {
+  text-align: center;
+  margin: 7px 0 22px;
+  font-size: 13px;
+  color: #553d24;
+}
+
+.bookstore-login label {
+  display: block;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.bookstore-login label span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 0 15px;
+  color: #896539;
+  background: #fffef5a6;
+  border: 1px solid #ae875274;
+  border-radius: 14px;
+}
+
+.bookstore-login input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 400;
+  color: #392715;
+}
+
+.bookstore-login input::placeholder {
+  color: #796c5b;
+  font-size: 14px;
+}
+
+.bookstore-login [role="alert"] {
+  margin-bottom: 12px;
+  color: #9c3322;
+}
+
+.bookstore-login button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 51px;
+  margin-top: 24px;
+  border-radius: 28px;
+  color: var(--button-text);
+  font: 600 19px/1 var(--font-display);
+  letter-spacing: 0.15em;
+  background: var(--button-fill);
+  box-shadow: var(--button-shadow);
+}
+
+.bookstore-login button:hover {
+  filter: brightness(1.12);
+}
+
+.bookstore-login-info {
+  position: relative;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #4a321c;
+}
+
+.login-status {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.login-status::before {
+  content: '';
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #64874f;
+}
+
+.bookstore-login-info summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.bookstore-login-info details[open] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.bookstore-login-info p {
+  margin: 12px 0 0;
+}
+
+@media (max-width: 360px) {
+  .bookstore-login label span {
+    padding: 0 10px;
+    gap: 7px;
+  }
+
+  .bookstore-login input::placeholder {
+    font-size: 12px;
+  }
+}
+
+.bookstore-glass :is(a, summary, button):focus-visible,
+.bookstore-login label span:focus-within {
+  outline: 2px solid #845325;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .bookstore-center {
+    padding-top: calc(env(safe-area-inset-top) + 76px);
+    padding-bottom: max(76px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 620px) {
+  .bookstore-glass {
+    padding-block: 18px;
+  }
+
+  .bookstore-title {
+    font-size: 32px;
+  }
+
+  .bookstore-center {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+  .bookstore-center {
+    padding: 10px max(76px, env(safe-area-inset-right)) 10px max(76px, env(safe-area-inset-left));
+  }
+
+  .bookstore-glass {
+    padding-block: 12px;
+  }
+
+  .bookstore-login > p {
+    margin: 0 0 6px;
+  }
+
+  .bookstore-login label {
+    margin-bottom: 6px;
+  }
+
+  .bookstore-login label span {
+    margin-top: 2px;
+  }
+
+  .bookstore-login input {
+    height: 40px;
+  }
+
+  .bookstore-login button {
+    margin-top: 12px;
+    height: 44px;
+  }
+
+  .bookstore-login-info {
+    margin-top: 10px;
+  }
+}
+
+/* 较窄的横屏给窗边的女孩留出空间。 */
+@media (max-aspect-ratio: 8/5) {
+  .bookstore-scene {
+    --framing: 79% 28%;
+  }
+}
+
+/* 竖屏用原画左上角的天空延展画面，给题字留出空间。 */
+@media (max-aspect-ratio: 4/3) {
+  .bookstore-welcome {
+    background: #acd6fb url('./glance.png') left top / max(345%, 175dvh) auto no-repeat;
+  }
+
+  .bookstore-sky {
+    display: block;
+    position: absolute;
+    z-index: -2;
+    width: 100%;
+    height: 38%;
+    object-fit: cover;
+    mask-image: linear-gradient(transparent, black 48%, black 85%, transparent);
+  }
+
+  .bookstore-scene {
+    --framing: 93.5% center;
+    top: 23%;
+    mask-image: linear-gradient(transparent, rgb(0 0 0 / 12%) 4%, rgb(0 0 0 / 85%) 14%, black 18%);
+  }
+
+  .bookstore-lettering {
+    top: 17%;
+    left: 4%;
+    width: min(90%, 65dvh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookstore-welcome canvas {
+    display: none;
+  }
+}

@@ -1,0 +1,38 @@
+name: wanfeng
+
+services:
+  wanfeng:
+    build: .
+    restart: unless-stopped
+    environment:
+      WANFENG_INVITE_CODE: ${WANFENG_INVITE_CODE:?Set an invite code in .env}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_THINKING: ${DEEPSEEK_THINKING:-disabled}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-120}
+    volumes:
+      - wanfeng_data:/app/data
+
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      wanfeng:
+        condition: service_healthy
+    environment:
+      WANFENG_DOMAIN: ${WANFENG_DOMAIN:?Set the site domain in .env}
+      WANFENG_WEB_USER: ${WANFENG_WEB_USER:?Set an access username in .env}
+      WANFENG_WEB_PASSWORD_HASH: ${WANFENG_WEB_PASSWORD_HASH:?Set a bcrypt hash in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  wanfeng_data:
+  caddy_data:
+  caddy_config:

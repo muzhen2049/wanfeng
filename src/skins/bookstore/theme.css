@@ -1,0 +1,121 @@
+:root {
+  color-scheme: light;
+  --bg: #f5eddf;
+  --text: #402c21;
+  --muted: #675445;
+  --faint: #746253;
+  --line: rgb(130 98 62 / 24%);
+  --amber: #8a5427;
+  --amber-strong: #744018;
+  --rose: #953e37;
+  --green: #365f46;
+  --paper-solid: #fff9ec;
+  --glass: linear-gradient(150deg, rgb(255 253 245 / 95%), rgb(255 248 233 / 86%));
+  --glass-nav: rgb(255 250 238 / 94%);
+  --field-fill: rgb(255 253 246 / 94%);
+  --button-fill: linear-gradient(115deg, #8c582b, #673d20);
+  --button-hover: linear-gradient(115deg, #9b6331, #74471f);
+  --button-text: #fff9ed;
+  --button-shadow: inset 0 0 0 1px #ffdfac58, 0 3px 12px #5e391626;
+  --surface-shadow: 0 8px 24px #5d411519;
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC',
+    system-ui, -apple-system, sans-serif;
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-display: 'KaiTi', 'STKaiti', var(--font-serif);
+}
+
+.app-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #fbf4e4df, #f7eee1 88%),
+    url('./glance.png') center 36% / cover;
+}
+
+.sidebar {
+  inset: 18px auto 18px 18px;
+  width: 216px;
+  padding: 24px 14px 62px;
+  overflow-y: auto;
+}
+
+.brand-name, .mobile-brand, .home-greeting, .page-title, .article-title {
+  font-family: var(--font-display);
+}
+
+.brand-line { margin-bottom: 2px; }
+.mode-pill { background: #fff8e7; }
+.side-link:hover { background: #f6ecdb; }
+.side-link.is-active {
+  background: #efe0c6;
+  color: var(--amber-strong);
+}
+
+.page { max-width: 1160px; }
+.home-hero {
+  display: block;
+  min-height: 295px;
+  margin-bottom: 18px;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid #fff9ea;
+  border-radius: 26px;
+  box-shadow: var(--surface-shadow);
+  background:
+    linear-gradient(90deg, #fff8eb 8%, #fff8ebf0 33%, #fff8eb00 73%),
+    url('./glance.png') 74% 46% / cover;
+}
+
+.home-hero-copy { max-width: 51%; overflow-wrap: anywhere; }
+.home-greeting { font-size: clamp(29px, 4.3vw, 56px); }
+.btn-ghost { background: var(--field-fill); }
+.quick-prompt { background: var(--glass); }
+.section-band { background: var(--glass); }
+.section-heading-row h2 { overflow-wrap: anywhere; }
+.msg-bubble-assistant { background: #fff9ed; }
+.msg-bubble-user { background: #eee7d3; }
+.composer-input, .input, .select, .search-box input, .textarea { font-size: 16px; }
+.prose { color: var(--text); }
+.article-card { background: var(--paper-solid); }
+.modal-card { color: var(--text); }
+.app-shell .page-lead, .app-shell .home-lead { font-size: 16px; }
+.brand-mark { filter: none; }
+.chat-shell, .advisor-history { min-width: 0; }
+
+.bookstore-music { position: fixed; }
+#root:has(.app-shell) > .bookstore-music {
+  inset: auto auto 27px 32px;
+  z-index: 44;
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .app-shell .mobile-header { padding-right: 62px; }
+  .mobile-mode { align-self: center; }
+  .mobile-nav {
+    height: calc(60px + env(safe-area-inset-bottom));
+  }
+  .mobile-link.is-active { background: #f3e7d1; }
+  #root:has(.app-shell) > .bookstore-music {
+    inset: 9px 14px auto auto;
+    z-index: 46;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-hero {
+    min-height: 0;
+    padding: 124px 18px 22px;
+    background:
+      linear-gradient(180deg, transparent 8%, #fff8eb 138px),
+      url('./glance.png') center top / 100% auto no-repeat,
+      var(--paper-solid);
+  }
+  .home-hero-copy { max-width: none; }
+  .home-greeting { font-size: clamp(26px, 7vw, 37px); }
+  .app-shell .home-lead { font-size: 14px; }
+}

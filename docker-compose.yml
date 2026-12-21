@@ -1,0 +1,17 @@
+services:
+  wanfeng:
+    build: .
+    container_name: wanfeng
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      PORT: 8787
+      WANFENG_DATA_DIR: /app/data
+    volumes:
+      - wanfeng_data:/app/data
+
+volumes:
+  wanfeng_data:
