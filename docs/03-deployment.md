@@ -1,7 +1,9 @@
 # 晚风 · 部署上线手册
 
 > 查证日期：2026-12-17。平台价格与政策可能变化，**一切以官网/控制台实际显示为准**。
-> 当前状态：本地生产构建与测试已通过；本机已用系统用户级环境变量里的真实 DeepSeek Key 配置好模型（`deepseek-flash`，关闭思考）并完成全量 API 与在线 UI 验收。**公网链接还没生成**，需要你本人注册并授权 Railway。
+> 当前状态（2026-12-21）：**已上线 Railway** → https://wanfeng-production.up.railway.app
+> Railway 项目 `wanfeng`，service `wanfeng`，GitHub 源 `muzhen2049/wanfeng` / `main`，持久卷挂载 `/app/data`（500 MB）；`RAILWAY_RUN_UID=0` 让容器以 root 打开 root-owned 卷；线上实测 `aiEnabled=true`、DeepSeek SSE、成长库 209 篇、账号与卷持久化通过。
+> 以下为部署手册原文（操作步骤仍然适用）；已不需要再注册 Railway。更新代码只需 `git push`（或 `railway redeploy --from-source --service wanfeng`）。
 
 ## 0. 上线前你只需要做两件事
 
