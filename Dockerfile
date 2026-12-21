@@ -20,7 +20,6 @@ ENV NODE_ENV=production \
 
 RUN mkdir -p /app/data && chown -R node:node /app
 USER node
-VOLUME ["/app/data"]
 EXPOSE 8787
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
