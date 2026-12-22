@@ -107,7 +107,7 @@ async function main() {
   const hb = await api('GET', '/api/handbook')
   assert.equal(hb.data.categories.length, 10)
   assert.equal(hb.data.courses.length, 16)
-  assert.equal(hb.data.scenarios.length, 39)
+  assert.equal(hb.data.scenarios.length, 47)
   assert.equal(hb.data.cases.length, 4)
   assert.equal(hb.data.exercises.length, 2)
   assert.ok(hb.data.courses[0].title.includes('女生'))
