@@ -108,6 +108,17 @@ db.exec(`
     updated_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_story_user ON story_branches(user_id, updated_at DESC);
+
+  -- 形象诊断只保存文字结论和用户填写的结构化数据，不保存照片。
+  CREATE TABLE IF NOT EXISTS style_analyses (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    summary TEXT NOT NULL DEFAULT '',
+    input_json TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_style_user ON style_analyses(user_id, created_at DESC);
 `)
 
 export function nowIso(): string {

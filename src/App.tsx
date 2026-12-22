@@ -15,6 +15,7 @@ import CasePage from './pages/CasePage'
 import ExercisePage from './pages/ExercisePage'
 import GrowthPage from './pages/GrowthPage'
 import GrowthArticlePage from './pages/GrowthArticlePage'
+import StylePage from './pages/StylePage'
 import AdvisorPage from './pages/AdvisorPage'
 import PracticeHomePage from './pages/PracticeHomePage'
 import { StoryLayout, Lobby, Library, NewStory } from './story/Story'
@@ -217,6 +218,7 @@ export default function App() {
             <Route path="/handbook/exercise/:id" element={<ExercisePage />} />
             <Route path="/growth" element={<GrowthPage />} />
             <Route path="/growth/library/:id" element={<GrowthArticlePage />} />
+            <Route path="/style" element={<StylePage />} />
             <Route path="/advisor" element={<AdvisorPage />} />
             <Route path="/advisor/:id" element={<AdvisorPage />} />
             <Route path="/practice/free" element={<PracticeHomePage />} />

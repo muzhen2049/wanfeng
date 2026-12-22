@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, BookOpen, Clock, Compass, Database, Search, Sprout } from 'lucide-react'
+import { ArrowRight, BookOpen, Clock, Compass, Database, ScanFace, Search, Sprout } from 'lucide-react'
 import { api } from '../lib/api'
 import type { GrowthArticle, GrowthData, GrowthSource } from '../lib/types'
 import {
@@ -183,6 +183,9 @@ export default function GrowthPage() {
             <button className="btn btn-ghost" onClick={() => changeTab('sources')}>
               <Compass size={17} /> 看来源
             </button>
+            <Link to="/style" className="btn btn-ghost">
+              <ScanFace size={17} /> 做一次形象诊断
+            </Link>
           </div>
         </div>
         <div className="growth-hero-side">

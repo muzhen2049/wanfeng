@@ -325,3 +325,70 @@ export interface GrowthData {
   stats: GrowthStats
   editions: string[]
 }
+
+export interface StyleInputSummary {
+  facePhoto: boolean
+  bodyPhoto: boolean
+  heightCm: number | null
+  weightKg: number | null
+  shoulderWidthCm: number | null
+  chestCm: number | null
+  waistCm: number | null
+  hipCm: number | null
+  faceShape: string
+  styleGoals: string[]
+  notes: string
+}
+
+export interface StyleHairIdea {
+  style: string
+  why: string
+  barberNote: string
+  maintenance: string
+}
+
+export interface StyleFaceResult {
+  observed: string[]
+  hair: StyleHairIdea[]
+  brows: { advice: string; steps: string[]; caution: string }
+  makeup: { level: string; steps: Array<{ step: string; why: string }>; caution: string }
+  avoid: string[]
+  palette: string[]
+}
+
+export interface StyleOutfitIdea {
+  name: string
+  items: string[]
+  occasion: string
+  why: string
+}
+
+export interface StyleBodyResult {
+  proportion: string
+  silhouettes: string[]
+  tops: string[]
+  bottoms: string[]
+  outerwear: string[]
+  shoes: string[]
+  colors: string[]
+  fabrics: string[]
+  avoid: string[]
+  outfits: StyleOutfitIdea[]
+}
+
+export interface StyleReport {
+  summary: string
+  photoAssessment: string
+  face: StyleFaceResult | null
+  body: StyleBodyResult | null
+  nextSteps: string[]
+  caveats: string[]
+}
+
+export interface StyleAnalysisRecord {
+  id: string
+  createdAt: string
+  summary: string
+  input: StyleInputSummary
+  report: StyleReport
+}

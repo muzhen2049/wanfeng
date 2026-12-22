@@ -1,6 +1,15 @@
 import { AI_CONFIG, AI_ENABLED, AI_THINKING } from './config'
 
-export type LlmMessage = { role: 'system' | 'user' | 'assistant'; content: string }
+export type LlmTextPart = { type: 'text'; text: string }
+export type LlmImagePart = {
+  type: 'image_url'
+  image_url: { url: string; detail?: 'low' | 'high' | 'original' | 'auto' }
+}
+export type LlmContentPart = LlmTextPart | LlmImagePart
+export type LlmMessage = {
+  role: 'system' | 'user' | 'assistant'
+  content: string | LlmContentPart[]
+}
 
 export class AiError extends Error {
   status: number

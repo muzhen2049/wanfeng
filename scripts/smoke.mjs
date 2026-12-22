@@ -118,6 +118,12 @@ async function main() {
   assert.ok(search.data.results.length > 0)
   console.log('✓ search top:', search.data.results[0].title)
 
+  const styleHistory = await api('GET', '/api/style')
+  assert.ok(Array.isArray(styleHistory.data.analyses), 'style history should be an array')
+  const badStyle = await api('POST', '/api/style/analyze', { faceImage: 'data:image/png;base64,AAAA' }, { allowError: true })
+  assert.equal(badStyle.status, 400, 'invalid face image should be rejected before calling AI')
+  console.log('✓ style diagnosis: history endpoint + invalid-image validation')
+
   // ---------------- 成长知识库 · Supabase 实操知识库 ----------------
   const growth = await api('GET', '/api/growth')
   assert.equal(growth.data.categories.length, 12)

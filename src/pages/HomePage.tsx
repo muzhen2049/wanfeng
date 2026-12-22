@@ -4,6 +4,7 @@ import {
   BookOpen,
   Clock,
   MessageCircle,
+  ScanFace,
   Sparkles,
   Sprout,
   Wind,
@@ -109,6 +110,23 @@ export default function HomePage() {
           </strong>
           <span className="text-link text-link-small">
             去看看 <ArrowRight size={14} />
+          </span>
+        </div>
+      </Link>
+
+      <Link to="/style" className="growth-home-banner style-home-banner card">
+        <div className="growth-home-icon">
+          <ScanFace size={24} />
+        </div>
+        <div className="growth-home-copy">
+          <p className="eyebrow eyebrow-warm">形象诊断 · AI 看照片</p>
+          <h2>上传两张照片，知道什么发型、眉眼和穿搭更适合你。</h2>
+          <p>面部照看发型、眉形与可选淡妆；全身照和身材数据看比例、版型与配色。照片不保存。</p>
+        </div>
+        <div className="growth-home-side">
+          <span className="muted-tiny">约 10–30 秒出建议</span>
+          <span className="text-link text-link-small">
+            去诊断 <ArrowRight size={14} />
           </span>
         </div>
       </Link>

@@ -50,6 +50,14 @@ import { courses } from './content/courses'
 import { exercises } from './content/exercises'
 import { loadGrowthLibrary, retrieveGrowthKnowledge } from './content/growth-supabase'
 import {
+  analyzeStyle,
+  deleteStyleAnalysis,
+  listStyleAnalyses,
+  prepareStyleInput,
+  saveStyleAnalysis,
+  StyleInputError,
+} from './style-analysis'
+import {
   difficulties,
   expandPreset,
   personas,
@@ -71,7 +79,10 @@ declare global {
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
-app.use(express.json({ limit: '1mb' }))
+// 只有形象诊断会把两张压缩照片以内联 data URL 放进 JSON（不落盘）；其余接口仍保持 1MB 上限。
+const standardJson = express.json({ limit: '1mb' })
+const styleJson = express.json({ limit: '12mb' })
+app.use((req, res, next) => (req.path === '/api/style/analyze' ? styleJson : standardJson)(req, res, next))
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
@@ -1524,6 +1535,61 @@ app.delete('/api/practice/sessions/:id', (req, res) => {
     return
   }
   run('DELETE FROM conversations WHERE id = ? AND user_id = ?', conv.id, userId)
+  res.json({ ok: true })
+})
+
+// ---------------------------------------------------------------------------
+// 形象诊断：照片仅在内存中转发给视觉模型，不写数据库、不写磁盘、不写日志。
+// ---------------------------------------------------------------------------
+
+app.get('/api/style', (req, res) => {
+  res.json({ analyses: listStyleAnalyses(req.user!.id) })
+})
+
+app.post('/api/style/analyze', async (req, res) => {
+  const userId = req.user!.id
+  if (!AI_ENABLED) {
+    res.status(503).json({ error: '照片形象诊断需要在线视觉模型，请先配置 DEEPSEEK_API_KEY 后再试。' })
+    return
+  }
+  try {
+    // 先校验图片格式与输入，避免无效图片白白消耗当天的 AI 次数。
+    prepareStyleInput(req.body)
+  } catch (err) {
+    if (err instanceof StyleInputError) {
+      res.status(400).json({ error: err.message })
+      return
+    }
+    throw err
+  }
+  if (!consumeAiQuota(userId, AI_DAILY_LIMIT)) {
+    quotaExceededMessage(res)
+    return
+  }
+  try {
+    const { report, input } = await analyzeStyle(req.body)
+    const analysis = saveStyleAnalysis(userId, input, report)
+    res.status(201).json({ analysis })
+  } catch (err) {
+    if (err instanceof StyleInputError) {
+      res.status(400).json({ error: err.message })
+      return
+    }
+    if (err instanceof AiError) {
+      res.status(err.status).json({ error: err.message })
+      return
+    }
+    console.error('[style-analysis]', err instanceof Error ? err.message : 'failed')
+    res.status(500).json({ error: '形象诊断暂时没有完成，请稍后再试。' })
+  }
+})
+
+app.delete('/api/style/:id', (req, res) => {
+  const deleted = deleteStyleAnalysis(req.user!.id, req.params.id)
+  if (!deleted) {
+    res.status(404).json({ error: '没有找到这条形象诊断。' })
+    return
+  }
   res.json({ ok: true })
 })
 

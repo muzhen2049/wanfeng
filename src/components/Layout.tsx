@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { BookOpen, MessageCircle, Moon, Sparkles, Sprout, UserRound } from 'lucide-react'
+import { BookOpen, MessageCircle, Moon, ScanFace, Sparkles, Sprout, UserRound } from 'lucide-react'
 import BrandMark from './Brand'
 import { useApp } from '../lib/app-context'
 
@@ -7,6 +7,7 @@ const navItems = [
   { to: '/home', label: '今晚', short: '今晚', icon: Moon, end: true },
   { to: '/handbook', label: '恋爱秘籍', short: '秘籍', icon: BookOpen, end: false },
   { to: '/growth', label: '成长知识库', short: '成长', icon: Sprout, end: false },
+  { to: '/style', label: '形象诊断', short: '形象', icon: ScanFace, end: false },
   { to: '/advisor', label: '恋爱军师', short: '军师', icon: MessageCircle, end: false },
   { to: '/practice', label: '演练场', short: '演练', icon: Sparkles, end: false },
   { to: '/me', label: '我的档案', short: '档案', icon: UserRound, end: false },
