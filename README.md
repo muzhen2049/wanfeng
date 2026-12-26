@@ -172,7 +172,7 @@ wanfeng/
 ## 上线状态与参与
 
 - **公网地址**：<https://wanfeng-production.up.railway.app>（邀请制）
-- **当前版本**：v0.1.0；Railway 项目 `wanfeng`，持久卷 `/app/data`（500MB），美国东部 `iad` 区域
+- **当前版本**：[v0.1.0](https://github.com/muzhen2049/wanfeng/releases/tag/v0.1.0)；Railway 项目 `wanfeng`，持久卷 `/app/data`（500MB），美国东部 `iad` 区域
 - **仓库**：<https://github.com/muzhen2049/wanfeng>（公开）
 - **体验 & 反馈**：[Issue #1 · 体验申请 & 反馈集中贴](https://github.com/muzhen2049/wanfeng/issues/1)
 - **维护者更新上线**：`git push` 之后运行 `npx --yes @railway/cli redeploy --from-source --service wanfeng --yes`（当前尚未在 Railway 授权 GitHub App 自动触发）
