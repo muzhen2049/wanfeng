@@ -143,7 +143,7 @@ export function NewStory() {
           <label className="wide">最近发生了什么<textarea required {...bind('recent',1000)} placeholder="她昨天分享了一个摄影展，我还没回消息" /></label>
           <label className="wide">这次想练习什么<input required {...bind('goal',2000)} placeholder="自然地提出邀约，也能接受她的选择" /></label>
         </fieldset>
-        <small>{meta?.aiEnabled ? '以上内容将交给 AI 续写，建议使用化名。' : '当前使用本地演示剧情。'}模拟故事仅供练习。</small>
+        <small>{profile?.ai?.enabled ? '以上内容将交给你的模型续写（使用你自己的额度），建议使用化名。' : '当前使用本地演示剧情。到「模型设置」配置自己的 DeepSeek Key 后，可交给 AI 续写。'}模拟故事仅供练习。</small>
         {error && <p role="alert">{error}</p>}
         <button className="story-primary" disabled={busy}>{busy ? '正在写下第一幕…' : error ? '重新开始' : '开始第一天'}<ArrowRight size={18} /></button>
       </form>

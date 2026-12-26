@@ -1,5 +1,7 @@
 # 晚风 · 技术架构
 
+> **2026-12-26 更新**：AI 调用已改为 BYOK（每个用户自己的 DeepSeek Key，AES-256-GCM 加密存储，请求级上下文），并用 `isAiAvailable()` 取代全局 `AI_ENABLED` 判断；站长 `.env` 的 `DEEPSEEK_API_KEY` 不再用于用户请求。详见 [docs/10-byok.md](10-byok.md)。下文关于全局 `AI_ENABLED` / 共享 Key 的描述是 12-22 前架构的历史记录。
+
 ## 1. 总览
 
 ```

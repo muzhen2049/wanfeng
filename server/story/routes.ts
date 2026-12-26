@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { AiError } from '../ai'
-import { AI_ENABLED } from '../config'
+import { isAiAvailable } from '../ai-runtime'
 import { all, get, nowIso, run } from '../db'
 import { relationshipStages } from '../content/practice'
 import { endsDay, nextScene, respond, schedule } from './engine'
@@ -57,7 +57,7 @@ async function change(req: Request, user: number, id: string): Promise<SavedBran
   const body = req.body ?? {}
   if (!req.params.id) {
     const branch: SavedBranch = {
-      id, root:id, label:'最初的故事', background:readBackground(body), version:1, demo:!AI_ENABLED, moments:[], schedules:[schedule()]
+      id, root:id, label:'最初的故事', background:readBackground(body), version:1, demo:!isAiAvailable(), moments:[], schedules:[schedule()]
     }
     branch.moments.push(await nextScene(user, branch))
     return branch

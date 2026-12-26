@@ -6,11 +6,12 @@ services:
     restart: unless-stopped
     environment:
       WANFENG_INVITE_CODE: ${WANFENG_INVITE_CODE:?Set an invite code in .env}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      WANFENG_PUBLIC_INVITE_CODE: ${WANFENG_PUBLIC_INVITE_CODE:-}
+      WANFENG_BYOK_SECRET: ${WANFENG_BYOK_SECRET:-}
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
-      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
       DEEPSEEK_THINKING: ${DEEPSEEK_THINKING:-disabled}
       AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-120}
+      HANDBOOK_SUPABASE_KEY: ${HANDBOOK_SUPABASE_KEY:-}
     volumes:
       - wanfeng_data:/app/data
 

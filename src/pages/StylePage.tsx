@@ -355,9 +355,10 @@ function ResultView({ analysis }: { analysis: StyleAnalysisRecord }) {
 }
 
 export default function StylePage() {
-  const { meta } = useApp()
-  const online = !!meta?.aiEnabled
-  const dailyLimit = meta?.limits?.aiDailyLimit
+  const { profile } = useApp()
+  const aiConfigured = !!profile?.ai?.enabled
+  const online = aiConfigured && profile?.ai?.model === 'deepseek-flash'
+  const dailyLimit = profile?.ai?.dailyLimit
   const [analyses, setAnalyses] = useState<StyleAnalysisRecord[]>([])
   const [current, setCurrent] = useState<StyleAnalysisRecord | null>(null)
   const [historyLoading, setHistoryLoading] = useState(true)
@@ -443,7 +444,7 @@ export default function StylePage() {
     if (submitting) return
     setError('')
     if (!online) {
-      setError('照片诊断需要在线视觉模型，当前是演示模式。')
+      setError(aiConfigured ? '照片诊断需要支持图片理解的 deepseek-flash，请到「模型设置」切换模型后再试。' : '照片诊断需要你自己的 DeepSeek Key，请先到「模型设置」配置。')
       return
     }
     if (!consent) {
@@ -764,7 +765,13 @@ export default function StylePage() {
 
             {!online && (
               <div className="style-inline-error" role="status">
-                <TriangleAlert size={15} /> 当前是演示模式，照片形象诊断需要在线视觉模型（deepseek-flash）。
+                <TriangleAlert size={15} />
+                <span>
+                  {aiConfigured
+                    ? '照片形象诊断需要支持图片理解的 deepseek-flash，请到「模型设置」切换模型。'
+                    : '照片形象诊断需要配置你自己的 DeepSeek Key（推荐 deepseek-flash）。'}{' '}
+                  <Link to="/ai-settings" className="demo-banner-link">去模型设置 →</Link>
+                </span>
               </div>
             )}
             {error && (
@@ -786,7 +793,7 @@ export default function StylePage() {
                 )}
               </button>
               <p className="muted-tiny">
-                {submitting ? '通常需要 10–30 秒，请先别关页面。' : `每次约 10–30 秒 · 消耗 1 次 AI 次数${dailyLimit ? ` · 每日 ${dailyLimit} 次` : ''}`}
+                {submitting ? '通常需要 10–30 秒，请先别关页面。' : `每次约 10–30 秒 · 使用你自己的模型额度${dailyLimit ? ` · 本站每日防刷 ${dailyLimit} 次` : ''}`}
               </p>
             </div>
             {submitting && (

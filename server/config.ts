@@ -22,6 +22,10 @@ export const AI_CONFIG = {
   baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').trim().replace(/\/+$/, ''),
   model: (process.env.DEEPSEEK_MODEL || 'deepseek-flash').trim(),
 }
+// BYOK：用户自己的 Key 在数据库里用该主密钥加密。只放在服务端环境变量，不进入前端。
+export const BYOK_ENCRYPTION_SECRET = (process.env.WANFENG_BYOK_SECRET || '').trim()
+// 可选的公开体验邀请码提示（真正的校验仍是 WANFENG_INVITE_CODE 列表）。
+export const PUBLIC_INVITE_HINT = (process.env.WANFENG_PUBLIC_INVITE_CODE || '').trim()
 // DeepSeek V4 系列默认会开启思考（reasoning_content）。对“恋爱军师 / 演练”这种要快、要口语的
 // 场景，默认通过环境变量显式关闭；不设置则保持服务端默认，兼容其他 OpenAI 兼容端点。
 const rawThinking = (process.env.DEEPSEEK_THINKING || '').trim().toLowerCase()

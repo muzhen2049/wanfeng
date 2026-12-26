@@ -4,12 +4,11 @@ import path from 'node:path'
 import { randomBytes } from 'node:crypto'
 
 import {
-  AI_CONFIG,
   AI_DAILY_LIMIT,
-  AI_ENABLED,
   COOKIE_NAME,
   DIST_DIR,
   PORT,
+  PUBLIC_INVITE_HINT,
   SESSION_DAYS,
   isHttps,
 } from './config'
@@ -30,6 +29,14 @@ import {
   todayKey,
 } from './db'
 import { AiError, llmChat, llmChatStream, type LlmMessage } from './ai'
+import { getAiRuntimeConfig, isAiAvailable, runWithAiConfig, type AiRuntimeConfig } from './ai-runtime'
+import {
+  AiSettingsError,
+  deleteUserAiSettings,
+  getUserAiPublicStatus,
+  getUserAiRuntimeConfig,
+  saveUserAiSettings,
+} from './ai-settings'
 import {
   TONE_OPTIONS,
   buildAdvisorMessages,
@@ -87,6 +94,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('Referrer-Policy', 'same-origin')
+  if (req.path.startsWith('/api')) res.setHeader('Cache-Control', 'private, no-store')
   next()
 })
 
@@ -138,11 +146,11 @@ function isSafeTone(value: unknown): value is ToneId {
 }
 
 function isAiQuotaExceeded(userId: number): boolean {
-  return AI_ENABLED && !consumeAiQuota(userId, AI_DAILY_LIMIT)
+  return isAiAvailable() && !consumeAiQuota(userId, AI_DAILY_LIMIT)
 }
 
 function quotaExceededMessage(res: Response): void {
-  res.status(429).json({ error: '今天的 AI 次数用完啦，明天再来找晚风吧。' })
+  res.status(429).json({ error: '今天在晚风里的 AI 互动次数已达到本站防刷上限，明天会自动恢复；你自己的 DeepSeek 额度不受影响。' })
 }
 
 function aiErrorMessage(err: unknown): string {
@@ -232,10 +240,25 @@ function inviteMatches(input: string): boolean {
 // ---------------------------------------------------------------------------
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, aiEnabled: AI_ENABLED, time: nowIso() })
+  res.json({ ok: true, aiEnabled: isAiAvailable(), aiMode: 'byok', byokRequired: true, time: nowIso() })
 })
 
-app.get('/api/meta', async (_req, res) => {
+app.get('/api/meta', async (req, res) => {
+  // /api/meta 在登录前也会被调用：如果有有效登录 Cookie，就按该用户自己的 Key 状态返回。
+  let currentAi: AiRuntimeConfig | null = null
+  try {
+    const token = getSessionToken(req)
+    if (token) {
+      const session = get<{ user_id: number; expires_at: string }>(
+        'SELECT user_id, expires_at FROM auth_sessions WHERE token = ?',
+        token,
+      )
+      if (session && session.expires_at > nowIso()) currentAi = getUserAiRuntimeConfig(session.user_id)
+    }
+  } catch {
+    currentAi = null
+  }
+  const aiEnabled = !!currentAi
   let growth: { articles: number; categories: number; topCategories: number; sources: number; images: number } | null = null
   try {
     const library = await loadGrowthLibrary()
@@ -252,9 +275,13 @@ app.get('/api/meta', async (_req, res) => {
   res.json({
     name: '晚风',
     tagline: '今晚的风，替你把话说软一点。',
-    aiEnabled: AI_ENABLED,
-    modeLabel: AI_ENABLED ? '晚风 · 在线' : '演示模式',
-    model: AI_ENABLED ? AI_CONFIG.model : null,
+    aiEnabled,
+    aiMode: 'byok',
+    byokRequired: true,
+    byokSettingsPath: '/ai-settings',
+    inviteHint: PUBLIC_INVITE_HINT || null,
+    modeLabel: aiEnabled ? '我的模型 · 在线' : '演示模式',
+    model: currentAi?.model ?? null,
     tones: TONE_OPTIONS.map(({ id, name, short, description }) => ({ id, name, short, description })),
     stages: relationshipStages,
     practiceStages,
@@ -264,7 +291,7 @@ app.get('/api/meta', async (_req, res) => {
     limits: {
       messageMax: 4000,
       practiceMessageMax: 2000,
-      aiDailyLimit: AI_ENABLED ? AI_DAILY_LIMIT : null,
+      aiDailyLimit: aiEnabled ? AI_DAILY_LIMIT : null,
     },
     growth,
   })
@@ -327,7 +354,7 @@ app.post('/api/auth/login', (req, res) => {
   }
   const token = createSession(user.id)
   setSessionCookie(req, res, token)
-  res.json({ user: { id: user.id, nickname: user.nickname }, aiEnabled: AI_ENABLED })
+  res.json({ user: { id: user.id, nickname: user.nickname }, byokRequired: true })
 })
 
 app.post('/api/auth/logout', (req, res) => {
@@ -339,6 +366,10 @@ app.post('/api/auth/logout', (req, res) => {
 
 // 以下 /api 全部需要登录
 app.use('/api', requireAuth)
+// 本次请求的 AI 调用只使用当前用户自己加密保存的 Key；没有就进入演示/提示，不回退站长 Key。
+app.use('/api', (req, _res, next) => {
+  runWithAiConfig(getUserAiRuntimeConfig(req.user!.id), next)
+})
 app.use('/api/practice/stories', storyRouter)
 
 // ---------------------------------------------------------------------------
@@ -689,9 +720,13 @@ async function profilePayload(userId: number) {
       courseHistory,
     },
     ai: {
-      enabled: AI_ENABLED,
+      enabled: isAiAvailable(),
       usedToday: aiUsedToday(userId),
-      dailyLimit: AI_ENABLED ? AI_DAILY_LIMIT : null,
+      dailyLimit: isAiAvailable() ? AI_DAILY_LIMIT : null,
+      ...(() => {
+        const status = getUserAiPublicStatus(userId)
+        return { configured: status.configured, model: status.model, keyHint: status.keyHint, updatedAt: status.updatedAt }
+      })(),
     },
   }
 }
@@ -1010,7 +1045,7 @@ app.post('/api/advisor/chat', async (req, res) => {
       return
     }
   }
-  if (AI_ENABLED && !consumeAiQuota(user.id, AI_DAILY_LIMIT)) {
+  if (isAiAvailable() && !consumeAiQuota(user.id, AI_DAILY_LIMIT)) {
     quotaExceededMessage(res)
     return
   }
@@ -1087,7 +1122,7 @@ app.post('/api/advisor/chat', async (req, res) => {
 
   let answer = ''
   try {
-    if (AI_ENABLED) {
+    if (isAiAvailable()) {
       answer = await llmChatStream(
         { messages: llmMessages, temperature: 0.75, maxTokens: 1400 },
         (delta) => sseSend(res, { type: 'delta', text: delta }),
@@ -1292,7 +1327,7 @@ app.post('/api/practice/sessions', async (req, res) => {
 
   let opening = preset ? preset.opening : stripWrapping(persona.opening)
   if (!opening) {
-    if (AI_ENABLED) {
+    if (isAiAvailable()) {
       if (!consumeAiQuota(userId, AI_DAILY_LIMIT)) {
         quotaExceededMessage(res)
         return
@@ -1358,7 +1393,7 @@ app.post('/api/practice/sessions/:id/messages', async (req, res) => {
     res.status(400).json({ error: '一次说得太长啦，压缩到 2000 字以内吧。' })
     return
   }
-  if (AI_ENABLED && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
+  if (isAiAvailable() && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
     quotaExceededMessage(res)
     return
   }
@@ -1394,7 +1429,7 @@ app.post('/api/practice/sessions/:id/messages', async (req, res) => {
   sseSend(res, { type: 'meta', conversationId: conv.id, userMessageId: userMsg.lastInsertRowid })
   try {
     let reply = ''
-    if (AI_ENABLED) {
+    if (isAiAvailable()) {
       reply = await llmChatStream(
         { messages: buildPracticeMessages(persona, historyWithoutOpening), temperature: 0.95, maxTokens: 600 },
         (delta) => sseSend(res, { type: 'delta', text: delta }),
@@ -1441,11 +1476,11 @@ app.post('/api/practice/sessions/:id/hint', async (req, res) => {
     conv.id,
   )
   const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? ''
-  if (AI_ENABLED && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
+  if (isAiAvailable() && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
     quotaExceededMessage(res)
     return
   }
-  if (!AI_ENABLED) {
+  if (!isAiAvailable()) {
     res.json({ hint: demoHint(persona, lastUser), demo: true })
     return
   }
@@ -1485,13 +1520,13 @@ app.post('/api/practice/sessions/:id/report', async (req, res) => {
     res.status(400).json({ error: '先和她聊几句，再让晚风帮你复盘吧。' })
     return
   }
-  if (AI_ENABLED && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
+  if (isAiAvailable() && !consumeAiQuota(userId, AI_DAILY_LIMIT)) {
     quotaExceededMessage(res)
     return
   }
   try {
     let report: PracticeReport
-    if (AI_ENABLED) {
+    if (isAiAvailable()) {
       const transcript = formatTranscript(messages, persona.name)
       const text = await llmChat({
         messages: buildReportMessages(persona, transcript),
@@ -1539,6 +1574,42 @@ app.delete('/api/practice/sessions/:id', (req, res) => {
 })
 
 // ---------------------------------------------------------------------------
+// BYOK：用户自己的 DeepSeek API Key 设置。GET 永不返回完整 Key 或密文。
+// ---------------------------------------------------------------------------
+
+app.get('/api/ai-settings', (req, res) => {
+  const userId = req.user!.id
+  const status = getUserAiPublicStatus(userId)
+  res.json({
+    ai: status,
+    usage: {
+      configured: status.configured,
+      usedToday: aiUsedToday(userId),
+      dailyLimit: status.configured ? AI_DAILY_LIMIT : null,
+    },
+  })
+})
+
+app.put('/api/ai-settings', async (req, res) => {
+  try {
+    const ai = await saveUserAiSettings(req.user!.id, req.body)
+    res.json({ ai })
+  } catch (err) {
+    if (err instanceof AiSettingsError) {
+      res.status(err.status).json({ error: err.message })
+      return
+    }
+    console.error('[ai-settings] save failed:', err instanceof Error ? err.message : 'unknown')
+    res.status(500).json({ error: '保存模型设置时出了点问题，请稍后再试。' })
+  }
+})
+
+app.delete('/api/ai-settings', (req, res) => {
+  deleteUserAiSettings(req.user!.id)
+  res.json({ ai: getUserAiPublicStatus(req.user!.id) })
+})
+
+// ---------------------------------------------------------------------------
 // 形象诊断：照片仅在内存中转发给视觉模型，不写数据库、不写磁盘、不写日志。
 // ---------------------------------------------------------------------------
 
@@ -1548,8 +1619,12 @@ app.get('/api/style', (req, res) => {
 
 app.post('/api/style/analyze', async (req, res) => {
   const userId = req.user!.id
-  if (!AI_ENABLED) {
-    res.status(503).json({ error: '照片形象诊断需要在线视觉模型，请先配置 DEEPSEEK_API_KEY 后再试。' })
+  if (!isAiAvailable()) {
+    res.status(400).json({ error: '照片形象诊断需要你自己的 DeepSeek API Key，请先到「模型设置」配置后再试。' })
+    return
+  }
+  if (getAiRuntimeConfig()?.model !== 'deepseek-flash') {
+    res.status(400).json({ error: '照片形象诊断需要支持图片理解的 deepseek-flash，请到「模型设置」切换模型后再试。' })
     return
   }
   try {
@@ -1638,7 +1713,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('')
   console.log('  晚风 · 今晚的风，替你把话说软一点')
   console.log(`  → http://localhost:${PORT}`)
-  console.log(`  AI：${AI_ENABLED ? `${AI_CONFIG.model} @ ${AI_CONFIG.baseUrl}` : '演示模式（未配置 DEEPSEEK_API_KEY）'}`)
+  console.log('  AI：BYOK（每个用户使用自己的 DeepSeek Key）')
   if (inviteInfo.generated) {
     console.log(`  邀请码（未设置 WANFENG_INVITE_CODE，已自动生成并存库）：${inviteInfo.generated}`)
   } else {

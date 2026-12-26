@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
+  KeyRound,
   MessageCircle,
   ScanFace,
   Sparkles,
@@ -56,6 +57,22 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {!profile.ai.enabled && (
+        <Link to="/ai-settings" className="ai-onboard-banner card">
+          <div className="ai-onboard-icon" aria-hidden="true">
+            <KeyRound size={22} />
+          </div>
+          <div className="ai-onboard-copy">
+            <p className="eyebrow eyebrow-warm">自带模型 Key · 用自己的额度</p>
+            <h2>想和军师聊、做照片诊断？先填你自己的 DeepSeek Key。</h2>
+            <p>晚风不再使用站长公共 Key；配置后，军师、演练和形象诊断就会使用你的模型额度。</p>
+          </div>
+          <span className="ai-onboard-cta">
+            去配置 <ArrowRight size={14} />
+          </span>
+        </Link>
+      )}
 
       <section className="module-grid" aria-label="三个入口">
         <Link to="/advisor" className="module-card card module-advisor">
@@ -225,9 +242,9 @@ export default function HomePage() {
       </section>
 
       <p className="home-footnote">
-        {meta?.aiEnabled
-          ? '晚风已接入模型。它的分析只是参考，不是读心术，也不能替代专业心理咨询。'
-          : '现在是演示模式：尚未配置 DeepSeek Key，军师与演练会用示例内容陪你走通流程。'}
+        {profile.ai.enabled
+          ? '现在使用你自己的模型额度。它的分析只是参考，不是读心术，也不能替代专业心理咨询。'
+          : '当前是演示模式：还没有配置你自己的 DeepSeek Key。去「模型设置」后，军师、演练与形象诊断才会真正调用模型。'}
       </p>
     </div>
   )

@@ -1,4 +1,5 @@
-import { AI_CONFIG, AI_ENABLED, AI_THINKING } from './config'
+import { AI_THINKING } from './config'
+import { getAiRuntimeConfig, type AiRuntimeConfig } from './ai-runtime'
 
 export type LlmTextPart = { type: 'text'; text: string }
 export type LlmImagePart = {
@@ -28,8 +29,8 @@ interface ChatOptions {
   timeoutMs?: number
 }
 
-function endpoint(): string {
-  return `${AI_CONFIG.baseUrl}/chat/completions`
+function endpoint(config: AiRuntimeConfig): string {
+  return `${config.baseUrl}/chat/completions`
 }
 
 async function safeErrorText(res: Response): Promise<string> {
@@ -52,16 +53,20 @@ async function safeErrorText(res: Response): Promise<string> {
 }
 
 function friendlyAiError(status: number, detail: string): string {
-  if (status === 401) return 'DeepSeek 接口认证失败，请检查 DEEPSEEK_API_KEY 是否填对、是否还有效。'
-  if (status === 402) return 'DeepSeek 账户余额不足，请到 API 开放平台充值后再试。'
-  if (status === 429) return '模型服务现在有点挤，请稍等一会儿再试。'
+  if (status === 401) return '你的 DeepSeek API Key 无效或已失效，请到「模型设置」检查或更换。'
+  if (status === 402) return '你的 DeepSeek 账户余额不足，请到 DeepSeek 开放平台充值后再试。'
+  if (status === 429) return '你的 DeepSeek 账户额度或速率受限，请稍等一会儿，或到 DeepSeek 控制台查看额度。'
   if (status === 400) return `模型请求被拒绝：${detail || '请稍后再试'}`
   if (status >= 500) return '模型服务暂时不可用，请稍后重试。'
   return `模型服务返回错误（${status}）：${detail || '未知错误'}`
 }
 
-function assertEnabled(): void {
-  if (!AI_ENABLED) throw new AiError('还没有配置 DEEPSEEK_API_KEY，当前是演示模式。', 503)
+function requireRuntimeConfig(): AiRuntimeConfig {
+  const config = getAiRuntimeConfig()
+  if (!config?.apiKey) {
+    throw new AiError('还没有配置你自己的 DeepSeek API Key，请先到「模型设置」配置。', 400)
+  }
+  return config
 }
 
 function withThinking(body: Record<string, unknown>): Record<string, unknown> {
@@ -71,23 +76,23 @@ function withThinking(body: Record<string, unknown>): Record<string, unknown> {
 
 /** 非流式聊天补全（报告 / 救场提示 / 开场白用） */
 export async function llmChat(options: ChatOptions): Promise<string> {
-  assertEnabled()
+  const config = requireRuntimeConfig()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 60_000)
   try {
     const body: Record<string, unknown> = withThinking({
-      model: AI_CONFIG.model,
+      model: config.model,
       messages: options.messages,
       stream: false,
       temperature: options.temperature ?? 0.7,
       max_tokens: options.maxTokens ?? 1200,
     })
     if (options.jsonMode) body.response_format = { type: 'json_object' }
-    const res = await fetch(endpoint(), {
+    const res = await fetch(endpoint(config), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${AI_CONFIG.apiKey}`,
+        Authorization: `Bearer ${config.apiKey}`,
       },
       body: JSON.stringify(body),
       signal: controller.signal,
@@ -116,18 +121,18 @@ export async function llmChatStream(
   options: ChatOptions,
   onDelta: (text: string) => void,
 ): Promise<string> {
-  assertEnabled()
+  const config = requireRuntimeConfig()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 120_000)
   try {
-    const res = await fetch(endpoint(), {
+    const res = await fetch(endpoint(config), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${AI_CONFIG.apiKey}`,
+        Authorization: `Bearer ${config.apiKey}`,
       },
       body: JSON.stringify(withThinking({
-        model: AI_CONFIG.model,
+        model: config.model,
         messages: options.messages,
         stream: true,
         temperature: options.temperature ?? 0.7,
@@ -182,5 +187,3 @@ export async function llmChatStream(
     clearTimeout(timer)
   }
 }
-
-export { AI_ENABLED }

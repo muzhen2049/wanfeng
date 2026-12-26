@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Heart,
+  KeyRound,
   LogOut,
   Pencil,
   Plus,
@@ -435,8 +436,8 @@ export default function ProfilePage() {
           <div className="ai-usage">
             <span>
               {profile.ai.enabled
-                ? `今天已使用 AI 互动 ${profile.ai.usedToday} / ${profile.ai.dailyLimit} 次`
-                : '当前是演示模式，不消耗 AI 次数'}
+                ? `今天在晚风里的 AI 互动 ${profile.ai.usedToday} / ${profile.ai.dailyLimit} 次（本站防刷上限；DeepSeek 额度以你自己的账号为准）`
+                : '还没有配置模型 Key，当前是演示模式；去配置后可解锁真实 AI 与你自己的额度。'}
             </span>
             {profile.ai.enabled && profile.ai.dailyLimit && (
               <div className="usage-bar">
@@ -445,9 +446,14 @@ export default function ProfilePage() {
             )}
           </div>
         </div>
-        <button className="btn btn-ghost btn-small" onClick={() => void handleLogout()} disabled={loggingOut}>
-          <LogOut size={15} /> {loggingOut ? '正在离开…' : '退出登录'}
-        </button>
+        <div className="account-actions">
+          <Link to="/ai-settings" className="btn btn-ghost btn-small">
+            <KeyRound size={15} /> {profile.ai.enabled ? `模型设置 · ${profile.ai.model || 'DeepSeek'}` : '配置我的模型 Key'}
+          </Link>
+          <button className="btn btn-ghost btn-small" onClick={() => void handleLogout()} disabled={loggingOut}>
+            <LogOut size={15} /> {loggingOut ? '正在离开…' : '退出登录'}
+          </button>
+        </div>
       </section>
 
       <p className="home-footnote">

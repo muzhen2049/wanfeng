@@ -2,6 +2,7 @@
 
 > 查证日期：2026-12-17。平台价格与政策可能变化，**一切以官网/控制台实际显示为准**。
 > 当前状态（2026-12-21）：**已上线 Railway** → https://wanfeng-production.up.railway.app
+> **2026-12-26 重要更新 · BYOK-only**：AI 调用不再使用站长的 `DEEPSEEK_API_KEY`，每个用户必须到「模型设置」填自己的 DeepSeek Key（AES-256-GCM 加密保存，见 [docs/10-byok.md](10-byok.md)）。Railway 需设置 `WANFENG_BYOK_SECRET`、`WANFENG_PUBLIC_INVITE_CODE=WANFENG-2026`、`WANFENG_INVITE_CODE=原私码,WANFENG-2026`，并**删除 `DEEPSEEK_API_KEY`（双保险）**。下文 12-21 关于全站共用 DeepSeek Key 的描述已过时，仅保留作历史参考。
 > Railway 项目 `wanfeng`，service `wanfeng`，GitHub 源 `muzhen2049/wanfeng` / `main`，持久卷挂载 `/app/data`（500 MB）；`RAILWAY_RUN_UID=0` 让容器以 root 打开 root-owned 卷；线上实测 `aiEnabled=true`、DeepSeek SSE、成长库 209 篇、账号与卷持久化通过。
 > 以下为部署手册原文（操作步骤仍然适用）；已不需要再注册 Railway。更新代码：`git push` 后运行 `railway redeploy --from-source --service wanfeng --yes`（当前 Railway 项目尚未获 GitHub App 授权，仓库 push 不会自动触发部署；如需自动部署，请在 Railway Dashboard 为该仓库授权）。
 

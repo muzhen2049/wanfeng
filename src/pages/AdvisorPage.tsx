@@ -343,11 +343,12 @@ export default function AdvisorPage() {
         </div>
       </div>
 
-      {!meta.aiEnabled && (
+      {!profile?.ai?.enabled && (
         <div className="demo-banner">
           <Sparkles size={15} />
           <span>
-            <strong>演示模式：</strong>还没有配置 DeepSeek Key。下面是内置的示例思路，不是针对你的个性化分析；配置 Key 后会结合你的档案与秘籍给出更具体的建议。
+            <strong>演示模式：</strong>还没有配置你自己的 DeepSeek Key。下面是内置示例思路；配置后会用你的额度、结合档案与秘籍给出更具体的建议。{' '}
+            <Link to="/ai-settings" className="demo-banner-link">去模型设置 →</Link>
           </span>
         </div>
       )}

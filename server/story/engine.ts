@@ -90,7 +90,7 @@ function pick<T extends string>(value: unknown, options: readonly T[]): T {
 }
 
 async function generate<T>(user: number, instruction: string, data: unknown, parse: (input: Record<string, unknown>) => T) {
-  if (!consumeAiQuota(user, AI_DAILY_LIMIT)) throw new AiError('今天的 AI 次数已用完，进度已保留，明天可以继续。', 429)
+  if (!consumeAiQuota(user, AI_DAILY_LIMIT)) throw new AiError('今天在晚风里的 AI 互动次数已达到本站防刷上限，进度已保留，明天可以继续（你自己的 DeepSeek 额度不受影响）。', 429)
   const raw = await llmChat({
     jsonMode: true, maxTokens: 1800, temperature: 0.78,
     messages: [

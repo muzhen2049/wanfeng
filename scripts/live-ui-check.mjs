@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8787'
 const OUT = path.resolve(process.cwd(), 'docs', 'screenshots')
 const envLines = fs.readFileSync(path.resolve(process.cwd(), '.env'), 'utf8').split(/\r?\n/)
-const invite = envLines.find((l) => l.startsWith('WANFENG_INVITE_CODE='))?.split('=').slice(1).join('=')?.trim()
+const invite = envLines.find((l) => l.startsWith('WANFENG_INVITE_CODE='))?.split('=').slice(1).join('=')?.trim().split(',')[0].trim()
 if (!invite) throw new Error('no invite code')
 
 const executablePath = ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find((p) => fs.existsSync(p))
@@ -25,7 +25,7 @@ try {
   await page.waitForSelector('.login-status')
   const loginStatus = await page.locator('.login-status').innerText()
   console.log('login status:', loginStatus)
-  if (!loginStatus.includes('已接通模型')) throw new Error('登录页没有显示已接通模型')
+  if (!loginStatus.includes('自带模型 Key')) throw new Error('登录页没有显示 BYOK 提示')
   await page.screenshot({ path: path.join(OUT, '25-live-login.png') })
 
   await page.getByPlaceholder('例如 WF-XXXX-XXXX').fill(invite)

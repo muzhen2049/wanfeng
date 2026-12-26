@@ -119,6 +119,15 @@ db.exec(`
     created_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_style_user ON style_analyses(user_id, created_at DESC);
+
+  -- BYOK：用户自己的模型凭据，加密后保存；照片和原始 Key 明文都不落库。
+  CREATE TABLE IF NOT EXISTS user_ai_settings (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    encrypted_key TEXT NOT NULL,
+    key_hint TEXT NOT NULL,
+    model TEXT NOT NULL DEFAULT 'deepseek-flash',
+    updated_at TEXT NOT NULL
+  );
 `)
 
 export function nowIso(): string {

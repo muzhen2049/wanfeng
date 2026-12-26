@@ -21,6 +21,11 @@ export default function LoginPage() {
     }
   }, [])
 
+  useEffect(() => {
+    // 公开体验码由站点的 WANFENG_PUBLIC_INVITE_CODE 提供，打开登录页就预填；私人码仍可手动覆盖。
+    if (meta?.inviteHint) setInviteCode((prev) => prev || meta.inviteHint || '')
+  }, [meta?.inviteHint])
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
@@ -89,7 +94,7 @@ export default function LoginPage() {
       </button>
       <div className="bookstore-login-info">
         <span className="login-status">
-          {meta?.aiEnabled ? '晚风已接通模型' : '演示模式'}
+          {meta?.byokRequired ? '自带模型 Key · 登录后配置' : meta?.aiEnabled ? '晚风已接通模型' : '演示模式'}
         </span>
         <details>
           <summary>
@@ -100,6 +105,7 @@ export default function LoginPage() {
           <p>
             聊天内容会发送给所配置的模型服务来生成回复，并保存在你部署的服务器上。请勿填写真实全名、电话、住址等敏感信息。截图识别在你的浏览器本地完成，不会上传图片。
           </p>
+          <p>AI 功能需要登录后在「模型设置」里填写你自己的 DeepSeek API Key，费用与额度走你自己的 DeepSeek 账号，不使用站长的公共 Key。</p>
         </details>
       </div>
     </form>

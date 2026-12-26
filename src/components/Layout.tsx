@@ -14,8 +14,8 @@ const navItems = [
 ]
 
 export default function Layout() {
-  const { meta } = useApp()
-  const online = !!meta?.aiEnabled
+  const { profile } = useApp()
+  const online = !!profile?.ai?.enabled
 
   return (
     <>
@@ -52,12 +52,14 @@ export default function Layout() {
           </nav>
 
           <div className="sidebar-foot">
-            <div className={`mode-pill ${online ? 'is-live' : 'is-demo'}`}>
+            <Link to="/ai-settings" className={`mode-pill ai-mode-pill ${online ? 'is-live' : 'is-demo'}`} title="打开模型设置">
               <span className="mode-dot" />
-              {online ? '晚风 · 在线' : '演示模式'}
-            </div>
+              {online ? '我的模型 · 在线' : '配置模型 Key'}
+            </Link>
             <p className="sidebar-note">
-              {online ? '已接入 DeepSeek，会结合你的档案给出建议。' : '还没配置模型 Key，当前用内置示例思路陪你走流程。'}
+              {online
+                ? `正在使用你自己的 ${profile.ai.model || 'DeepSeek'} 与额度。`
+                : '填入自己的 DeepSeek API Key，解锁军师、演练和形象诊断。'}
             </p>
           </div>
         </aside>
@@ -67,10 +69,10 @@ export default function Layout() {
             <BrandMark size={30} />
             <span>晚风</span>
           </Link>
-          <span className={`mode-pill mobile-mode ${online ? 'is-live' : 'is-demo'}`}>
+          <Link to="/ai-settings" className={`mode-pill mobile-mode ${online ? 'is-live' : 'is-demo'}`} title="打开模型设置">
             <span className="mode-dot" />
-            {online ? '在线' : '演示模式'}
-          </span>
+            {online ? '我的模型' : '配置模型'}
+          </Link>
         </header>
 
         <main className="main">

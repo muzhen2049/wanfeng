@@ -49,6 +49,10 @@ export interface Meta {
   name: string
   tagline: string
   aiEnabled: boolean
+  aiMode?: 'byok'
+  byokRequired?: boolean
+  byokSettingsPath?: string
+  inviteHint?: string | null
   modeLabel: string
   model: string | null
   tones: ToneOption[]
@@ -109,7 +113,37 @@ export interface ProfileData {
     exerciseHistory: { id: string; title: string; category: string; completedAt: string }[]
     courseHistory: { id: string; title: string; completedAt: string }[]
   }
-  ai: { enabled: boolean; usedToday: number; dailyLimit: number | null }
+  ai: {
+    enabled: boolean
+    usedToday: number
+    dailyLimit: number | null
+    configured?: boolean
+    model?: string | null
+    keyHint?: string | null
+    updatedAt?: string | null
+  }
+}
+
+export interface AiModelOption {
+  id: string
+  label: string
+  note: string
+}
+
+export interface AiPublicStatus {
+  configured: boolean
+  provider: 'DeepSeek'
+  keyHint: string | null
+  model: string | null
+  updatedAt: string | null
+  defaultModel: string
+  allowedModels: AiModelOption[]
+  encryptionReady: boolean
+}
+
+export interface AiSettingsResponse {
+  ai: AiPublicStatus
+  usage?: { configured: boolean; usedToday: number; dailyLimit: number | null }
 }
 
 export interface HandbookArticle {

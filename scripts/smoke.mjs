@@ -1,6 +1,7 @@
 // 晚风 API 冒烟测试：不依赖额外库，Node 22 直接运行。
 // 用法：先启动后端；在 wanfeng 目录执行 `node scripts/smoke.mjs`
-// 可覆盖：BASE_URL、SMOKE_INVITE（默认读取 .env 的 WANFENG_INVITE_CODE）
+// 可覆盖：BASE_URL、SMOKE_INVITE（默认读取 .env 的 WANFENG_INVITE_CODE 第一项）、SMOKE_DEEPSEEK_KEY（默认读取 .env 的 DEEPSEEK_API_KEY）
+// BYOK 说明：测试脚本会通过 /api/ai-settings 为临时测试用户保存自己的 Key；服务端不会把 .env 的 DEEPSEEK_API_KEY 当成公共 Key。
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,9 +19,24 @@ function readInviteFromEnvFile() {
   return ''
 }
 
-const INVITE = process.env.SMOKE_INVITE || readInviteFromEnvFile()
+function readFromEnvFile(name) {
+  const p = path.resolve(process.cwd(), '.env')
+  if (!fs.existsSync(p)) return ''
+  for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+    const m = line.match(new RegExp(`^\\s*${name}\\s*=\\s*(.*)\\s*$`))
+    if (m) return m[1].replace(/^['"]|['"]$/g, '')
+  }
+  return ''
+}
+
+const INVITE = (process.env.SMOKE_INVITE || readInviteFromEnvFile()).split(',')[0].trim()
 if (!INVITE) {
   console.error('未找到邀请码：请设置 SMOKE_INVITE 或在 .env 里写 WANFENG_INVITE_CODE')
+  process.exit(1)
+}
+const BYOK_KEY = process.env.SMOKE_DEEPSEEK_KEY || readFromEnvFile('DEEPSEEK_API_KEY')
+if (!BYOK_KEY) {
+  console.error('未找到 BYOK 测试用 DeepSeek Key：请设置 SMOKE_DEEPSEEK_KEY，或在 .env 里写 DEEPSEEK_API_KEY（仅测试脚本使用，服务器不会拿它当公共 Key）')
   process.exit(1)
 }
 
@@ -82,7 +98,8 @@ async function main() {
 
   const health = await api('GET', '/api/health')
   assert.equal(health.data.ok, true)
-  console.log('✓ health; aiEnabled =', health.data.aiEnabled)
+  assert.equal(health.data.aiMode, 'byok')
+  console.log('✓ health; aiMode =', health.data.aiMode)
 
   const meta = await api('GET', '/api/meta')
   assert.equal(meta.data.name, '晚风')
@@ -101,15 +118,34 @@ async function main() {
   assert.ok(cookie.includes('wanfeng_session='))
   console.log('✓ login with UTF-8 nickname:', nickname)
 
+  // BYOK：新用户默认没有自己的模型 Key，随后通过设置接口保存并验证自己的 Key。
+  const freshProfile = await api('GET', '/api/profile')
+  assert.equal(freshProfile.data.ai.enabled, false, 'new user should start in demo mode')
+  const freshSettings = await api('GET', '/api/ai-settings')
+  assert.equal(freshSettings.data.ai.configured, false)
+  assert.equal(freshSettings.data.ai.encryptionReady, true, 'WANFENG_BYOK_SECRET should be configured for tests')
+  const badKey = await api('PUT', '/api/ai-settings', { apiKey: 'sk-not-a-real-key', model: 'deepseek-flash' }, { allowError: true })
+  assert.equal(badKey.status, 400, 'invalid BYOK key must be rejected')
+  const savedAi = await api('PUT', '/api/ai-settings', { apiKey: BYOK_KEY, model: 'deepseek-flash' })
+  assert.equal(savedAi.data.ai.configured, true)
+  assert.ok(savedAi.data.ai.keyHint && savedAi.data.ai.keyHint.includes('…'), 'key should only be returned masked')
+  assert.ok(!JSON.stringify(savedAi.data).includes(BYOK_KEY), 'full API key must never be returned')
+  const byokProfile = await api('GET', '/api/profile')
+  assert.equal(byokProfile.data.ai.enabled, true, 'profile should switch to online after saving own key')
+  assert.equal(byokProfile.data.ai.model, 'deepseek-flash')
+  const byokMeta = await api('GET', '/api/meta')
+  assert.equal(byokMeta.data.aiEnabled, true, 'meta should reflect current user BYOK availability')
+  console.log('✓ BYOK: own key saved + verified; online mode enabled for this user only')
+
   const badLogin = await api('POST', '/api/auth/login', { nickname: '坏邀请码测试', inviteCode: 'wrong-code' }, { allowError: true })
   assert.equal(badLogin.status, 401)
 
   const hb = await api('GET', '/api/handbook')
   assert.equal(hb.data.categories.length, 10)
-  assert.equal(hb.data.courses.length, 16)
-  assert.equal(hb.data.scenarios.length, 47)
-  assert.equal(hb.data.cases.length, 4)
-  assert.equal(hb.data.exercises.length, 2)
+  assert.equal(hb.data.courses.length, 19)
+  assert.equal(hb.data.scenarios.length, 61)
+  assert.equal(hb.data.cases.length, 8)
+  assert.equal(hb.data.exercises.length, 7)
   assert.ok(hb.data.courses[0].title.includes('女生'))
   assert.ok(hb.data.courses[0].body.length > 100)
   console.log('✓ handbook:', hb.data.courses.length, 'courses /', hb.data.scenarios.length, 'scenarios /', hb.data.cases.length, 'cases /', hb.data.exercises.length, 'exercises; today =', hb.data.todayExerciseId)
@@ -259,7 +295,7 @@ async function main() {
   assert.ok(Array.isArray(report.improvements))
   assert.ok(Array.isArray(report.innerMonologue))
   assert.ok(report.nextPlan.length >= 1)
-  assert.equal(report.demo, !health.data.aiEnabled, 'report.demo 应只在无模型的演示模式下为 true')
+  assert.equal(report.demo, false, 'report.demo should be false when BYOK user has a live model')
   console.log('✓ report:', 'overall', report.overall, '| dims', report.dimensions.map((d) => d.score).join('/'), '| improvements', report.improvements.length, '| mono', report.innerMonologue.length, '| demo', report.demo)
 
   const ended = await api('GET', '/api/practice/sessions/' + sid)

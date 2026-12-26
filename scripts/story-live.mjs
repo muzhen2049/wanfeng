@@ -7,8 +7,10 @@ import { join } from 'node:path'
 if (!process.argv.includes('--live')) throw Error('加 --live 将消耗模型额度，最多请求 16 次。')
 process.env.WANFENG_DATA_DIR = mkdtempSync(join(tmpdir(), 'wanfeng-live-'))
 process.env.AI_DAILY_LIMIT = '16'
-const { AI_ENABLED } = await import('../dist-server/config.js')
-assert(AI_ENABLED, '未配置模型')
+const { AI_CONFIG } = await import('../dist-server/config.js')
+assert(AI_CONFIG.apiKey, '未配置模型（此测试脚本仍读取本地 .env 的 DEEPSEEK_API_KEY，仅在进程内作为 BYOK 使用）')
+const { runWithAiConfig } = await import('../dist-server/ai-runtime.js')
+const runtime = { apiKey: AI_CONFIG.apiKey, baseUrl: AI_CONFIG.baseUrl, model: AI_CONFIG.model, source: 'user' }
 const { nextScene, respond } = await import('../dist-server/story/engine.js')
 const { run, db, nowIso } = await import('../dist-server/db.js')
 const user = run('INSERT INTO users (nickname,created_at) VALUES (?,?)','虚构测试',nowIso()).lastInsertRowid
@@ -18,6 +20,7 @@ const branch = {
   moments:[], schedules:[], demo:false
 }
 try {
+  await runWithAiConfig(runtime, async () => {
   for (let day = 1; day <= 7; day++) {
     const slots = day === 2 ? ['main','event'] : ['main']
     branch.schedules.push(slots)
@@ -37,6 +40,7 @@ try {
   const last = branch.moments.at(-1).result
   assert(last.ending && last.review)
   console.log(last.ending, last.review)
+  })
 } finally {
   db.close()
 }
