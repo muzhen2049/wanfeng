@@ -110,6 +110,17 @@ npm start
 - `npm run test:api`（BASE_URL=8789）更新后全量通过：包括新用户 BYOK 保存、军师/演练/复盘真实调用、成长库与手册计数。
 - 浏览器（Playwright + Chrome）：登录页自动预填 `WANFENG-2026`；新用户首页出现 BYOK 引导；设置页保存 Key 后状态从未配置 → 已接通（`deepseek-flash`），军师演示横幅消失；删除 Key 后回到未配置；桌面/390px 手机无横向溢出；控制台 0 错误；DOM/输入框均不含完整 Key；移动端三张侧卡宽度均为 358px。
 
+### 生产 Railway 验收（2026-12-26，部署 commit `202b7ba`）
+
+- 先在 Railway 只加 `WANFENG_BYOK_SECRET` 并部署新代码（未加公开码）→ 确认匿名 `/api/meta` 为 `aiMode=byok`、`aiEnabled=false`；
+- 用原私人码登录「阿泽」，通过 `/api/ai-settings` 保存站长自己的 Key（返回仅掩码）→ 线上账号显示 `ai.enabled=true`；
+- 追加 `WANFENG_PUBLIC_INVITE_CODE=WANFENG-2026`、`WANFENG_INVITE_CODE=原私码,WANFENG-2026` 并重启；
+- **删除 Railway 变量 `DEEPSEEK_API_KEY`**，再次 redeploy（新容器 `16814a27`）；变量表确认该 Key 不存在；
+- 匿名 meta：`inviteHint=WANFENG-2026`、`aiEnabled=false`；公开码注册新用户 200，profile `ai.enabled=false/configured=false`；
+- 无 Key 新用户调军师：SSE 200，437 字演示回复（若错误回退站长 Key，在已删除该环境变量的容器里应直接失败）；
+- 「阿泽」账号用已加密保存的自己的 Key：profile `ai.enabled=true`、模型 `deepseek-flash`；军师 SSE **783 字真实回复**，测试对话已删除；
+- `/api/profile` 响应头 `Cache-Control: private, no-store`。
+
 ## 变更文件
 
 - `server/ai-settings.ts`（新增）：Key 校验、AES-GCM 加解密、掩码、设置读写。
